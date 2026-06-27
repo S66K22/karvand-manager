@@ -1,0 +1,52 @@
+{
+    "bootcamp": {
+        "title": "Karvand Python",
+        "year": 2026
+    },
+    "karvands": [
+        {
+            "id": 1,
+            "name": "saeed k",
+            "email": "saeed@gmail.com",
+            "city": "khoy",
+            "education": {
+                "degree": "master",
+                "field": "ai"
+            },
+            "skills": [
+                {
+                    "name": "c++",
+                    "level": "perfect",
+                    "score": 100
+                },
+                {
+                    "name": "python",
+                    "level": "good",
+                    "score": 70
+                },
+                {
+                    "name": "ai",
+                    "level": "not bad",
+                    "score": 45
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "mohsen z",
+            "email": "mohsen@gmail.com",
+            "city": "jaj",
+            "education": {
+                "degree": "master",
+                "field": "ai"
+            },
+            "skills": [
+                {
+                    "name": "c++",
+                    "level": "perfect",
+                    "score": 100
+                }
+            ]
+        }
+    ]
+}

@@ -49,6 +49,7 @@ def read_json_file() -> dict:
     if check_json_file_exists():
         with open(os.path.join(DATA_DIR, JSON_FILE_NAME), "r") as f:
             return json.load(f)
+    return dict()
 
 def get_max_id(json_data: dict):
     """
@@ -172,11 +173,10 @@ def convert_list_to_string(items: list[dict], num_indents: int) -> str:
     display_info += indents + "]"
     return display_info
 
-def display_all_karvands(data: dict) -> None:
+def display_all_karvands(karvands: list[dict]) -> None:
     num_indents = 1
     indents = INDENT_CHARACTER * num_indents
     display_info = "{\n"
-    karvands = data.get("karvands")
     if karvands is None:
         print("There is no data to display.\n")
         return
@@ -194,7 +194,31 @@ def display_all_karvands(data: dict) -> None:
     display_info += "}"
     print(display_info)
 
-    
+def search_karvand_by_id(karvands: list[dict], id: int) -> dict:
+    """
+    Search karvand by id
+    """
+    for karvand in karvands:
+        karvand_id = karvand.get('id')
+        if karvand_id is not None:
+            if karvand_id == id:
+                return karvand
+    return dict()
+
+def search_karvand_by_skill(karvands: list[dict], skill_name: str) ->list[dict]:
+    """
+    Search karvand by skill
+    """
+    karvands_with_given_skill = list()
+    for karvand in karvands:
+        skills = karvand.get("skills")
+        if isinstance(skills, list):
+            for skill in skills:
+                sn = skill.get("name")
+                if (sn is not None) and (sn == skill_name):
+                    karvands_with_given_skill.append(karvand)
+    return karvands_with_given_skill
+
 
 def get_karvand_info() -> dict:
     """
@@ -228,16 +252,49 @@ def get_karvand_info() -> dict:
 
     return data
 
+def main() -> None:
+    create_data_dir()
+    create_json_file()
+    karvands_info = read_json_file()
+    get_max_id(karvands_info)
+
+    while True:
+        print("Enter [q] every time you want to exit\n\n")
+        command = get_valid_string_input(
+            "Enter [a] to add new 'Karvand'\n"
+            "Enter [se] to search a 'Karvand'\n"
+            "Enter [d] to display all 'Karvands' info\n"
+            "#: ")
+        if command == "a":
+            karvands_info_new = get_karvand_info()
+            karvands_info["karvands"].append(karvands_info_new)
+            update_json_file(karvands_info)
+        elif command == "d":
+            display_all_karvands(karvands_info['karvands'])
+        elif command == "se":
+            command = get_valid_string_input(
+                            "Enter [id] to search 'Karvand' by id\n"
+                            "Enter [sk] to search 'Karvand' by skill\n"
+                            "# ")
+            if command == "id":
+                user_id = get_valid_int_input("Enter 'Karvand's id\n# ")
+                karvand = search_karvand_by_id(karvands_info["karvands"], user_id)
+                if len(karvand) == 0:
+                    print(f"No karvand found by id={id}")
+                else:
+                    display_all_karvands([karvand])
+            elif command == "sk":
+                skill_name = get_valid_string_input("Enter 'Karvand's skill name\n# ")
+                karvands_list = search_karvand_by_skill(karvands_info["karvands"], skill_name)
+                if len(karvands_list) == 0:
+                    print(f"No karvand found by skill={skill_name}")
+                else:
+                    display_all_karvands(karvands_list)
+        elif command == "q":
+            break
+        
 
     
 
 if __name__ == "__main__":
-    create_data_dir()
-    create_json_file()
-    karvands_info = read_json_file()
-    # get_max_id(karvands_info)
-    # karvands_info_new = get_karvand_info()
-    # karvands_info["karvands"].append(karvands_info_new)
-    # update_json_file(karvands_info)
-    display_all_karvands(karvands_info)
-    print()
+    main()

@@ -2,9 +2,18 @@ import os
 import json
 
 DATA_DIR = "data"
-JSON_FILE_NAME = "karvands.json"
+KARVANDS_JSON_FILE_NAME = "karvands.json"
+REPORT_JSON_FILE_NAME = "report.json"
 ID = 0
 INDENT_CHARACTER = "  "
+
+INITIAL_DATA = {
+            "bootcamp": {
+                "title": "Karvand Python",
+                "year": 2026
+            },
+            "karvands": []
+}
 
 def create_data_dir() -> None:
     """
@@ -13,41 +22,34 @@ def create_data_dir() -> None:
     if not os.path.exists(DATA_DIR):
         os.makedirs(DATA_DIR)
 
-def check_json_file_exists() -> bool:
+def check_json_file_exists(dir_name: str, file_name: str) -> bool:
     """
     Check if the JSON file exists    
     """
-    return os.path.exists(os.path.join(DATA_DIR, JSON_FILE_NAME))
+    return os.path.exists(os.path.join(dir_name, file_name))
 
-def create_json_file() -> None:
+def create_json_file(data: dict, dir_name: str, file_name: str) -> None:
     """
     Create JSON file if it doesn't exist
     """
-    if not check_json_file_exists():
-        data = {
-            "bootcamp": {
-                "title": "Karvand Python",
-                "year": 2026
-            },
-            "karvands": []
-        }
-        with open(os.path.join(DATA_DIR, JSON_FILE_NAME), "w") as f:
+    if not check_json_file_exists(dir_name, file_name):
+        with open(os.path.join(dir_name, file_name), "w") as f:
             json.dump(data, f, indent=4)
 
-def update_json_file(data: dict) -> None:
+def update_json_file(data: dict, dir_name: str, file_name: str) -> None:
     """
     Update info in json file
     """
-    if check_json_file_exists():
-        with open(os.path.join(DATA_DIR, JSON_FILE_NAME), "w") as f:
+    if check_json_file_exists(dir_name, file_name):
+        with open(os.path.join(dir_name, file_name), "w") as f:
             json.dump(data, f, indent=4)
 
-def read_json_file() -> dict:
+def read_json_file(dir_name: str, file_name: str) -> dict:
     """
     Read json file if it exists
     """
-    if check_json_file_exists():
-        with open(os.path.join(DATA_DIR, JSON_FILE_NAME), "r") as f:
+    if check_json_file_exists(dir_name, file_name):
+        with open(os.path.join(DATA_DIR, KARVANDS_JSON_FILE_NAME), "r") as f:
             return json.load(f)
     return dict()
 
@@ -252,10 +254,160 @@ def get_karvand_info() -> dict:
 
     return data
 
+def edit_karvand_name(karvand: dict) -> dict:
+    karvand_name = karvand.get("name")
+    karvand_name = get_valid_string_input(f"Karvand name is {karvand_name}\n"
+                                          "If you want to change add new name or enter [q] to skip\n"
+                                          "# ")
+    if karvand_name != "q":
+        karvand["name"] = karvand_name
+    return karvand
+
+def edit_karvand_gmail(karvand: dict) -> dict:
+    karvand_gmail = karvand.get("email")
+    karvand_gmail = get_valid_gmail(f"Karvand gmail is {karvand_gmail}"
+                                          "If you want to change add new gmail or enter [q] to skip\n"
+                                          "# ")
+    if karvand_gmail != "q":
+        karvand["email"] = karvand_gmail
+    return karvand
+
+def edit_karvand_city(karvand: dict) -> dict:
+    karvand_city = karvand.get("city")
+    karvand_city = get_valid_string_input(f"Karvand city is {karvand_city}\n"
+                                          "If you want to change add new city or enter [q] to skip\n"
+                                          "# ")
+    if karvand_city != "q":
+        karvand["city"] = karvand_city
+    return karvand
+
+def edit_karvand_education(karvand: dict) -> dict:
+    karvand_education = karvand.get("education")
+    karvand_edu_degree = karvand_education.get("degree")
+    karvand_edu_degree = get_valid_string_input(f"Karvand education degree is {karvand_edu_degree}\n"
+                                          "If you want to change add new education degree or enter [q] to skip\n"
+                                          "# ")
+    if karvand_edu_degree != "q":
+        karvand_education["degree"] = karvand_education
+    karvand_edu_field = karvand_education.get("field")
+    karvand_edu_field = get_valid_string_input(f"Karvand education field is {karvand_edu_field}\n"
+                                          "If you want to change add new education field or enter [q] to skip\n"
+                                          "# ")
+    if karvand_edu_field != "q":
+        karvand_education["field"] = karvand_edu_field
+    return karvand
+
+def edit_skill(skill: dict, key: str, value_type) -> dict:
+    value = skill.get(key)
+    msg = f"Karvand skill {key} is {value}\n"\
+          f"Enter [e] if you want to edit\n"\
+          "or enter [q] to skip\n"\
+          "# "
+    command = get_valid_string_input(msg)
+    if command == "q":
+        return skill
+    
+    msg = "Enter new value to edit\n# "
+    if isinstance(value, str):
+        value = get_valid_string_input(msg)
+    elif isinstance(value, int):
+        value = get_valid_int_input(msg)
+    skill[key] = value
+    return skill
+    
+
+
+def edit_karvand_skills(karvand: dict) -> dict:
+    skills = karvand.get("skills")
+    new_skills = []
+    for skill in skills:
+        skill_name = skill.get("name")
+        command = get_valid_string_input(f"Enter [d] if you want delete {skill_name}\n"
+                                         "or enter any other key to continue editting\n# ")
+        if command == "d":
+            continue
+        skill = edit_skill(skill, "name", str)
+        skill = edit_skill(skill, "level", str)
+        skill = edit_skill(skill, "score", int)
+        new_skills.append(skill)
+    karvand["skills"] = new_skills
+
+
+
+def edit_karvand(karvand: dict) -> None:
+    karvand = edit_karvand_name(karvand)
+    karvand = edit_karvand_gmail(karvand)
+    karvand = edit_karvand_city(karvand)
+    karvand = edit_karvand_education(karvand)
+    karvand = edit_karvand_skills(karvand)
+
+def get_all_skills(karvands: list[dict]) -> dict:
+    """
+    Return a dictionary of all skills and number of Karvands who has them
+    """
+    skill_dict = dict()
+
+    for karvand in karvands:
+        for skill in karvand.get("skills"):
+            if skill["name"] in skill_dict:
+                skill_dict[skill["name"]]["count"] += 1
+                skill_dict[skill["name"]]["score"] += skill["score"]
+            else:
+                skill_dict[skill["name"]] = {"count": 1, "score": skill["score"] }
+    return skill_dict
+
+
+def get_city_names(karvands: list[dict]) -> set:
+    cities = set()
+    for karvand in karvands:
+        city = karvand.get("city")
+        if city is not None:
+            cities.add(city)    
+    return cities
+
+def create_report(karvands: list[dict]) -> None:
+    """
+    Print a report of dataset
+    """
+    all_skills = get_all_skills(karvands)
+    cities = get_city_names(karvands)
+    report_dict = {}
+    report_dict["total_karvands"] = len(karvands)
+    report_dict["total_skills"] = len(all_skills)
+    report_dict["city"] = list()
+    report_dict["unqiue_skills"] = list()
+    report = "{\n"
+    report += f"{INDENT_CHARACTER}\"total_karvands\": {len(karvands)},\n"
+    report += f"{INDENT_CHARACTER}\"total_skills\": {len(all_skills)}\n"
+    for skill, count_score in all_skills.items():
+        report_dict[f"average_{skill}_score"] = count_score['score'] / count_score['count']
+        report += f"{INDENT_CHARACTER}\"average_{skill}_score\": {count_score['score'] / count_score['count']}\n"
+    report += f"{INDENT_CHARACTER}\"cities\": ["
+    for city in cities:
+        report_dict["city"].append(city)
+        report += f"\"{city}\","
+    report = report[:-1] 
+    report += "],\n"
+    report += f"{INDENT_CHARACTER}\"unqiue_skills\": ["
+    for skill in all_skills.keys():
+        report_dict["unqiue_skills"].append(skill)
+        report += f"\"{skill}\","
+    report = report[:-1]
+    report += "]\n}"
+    
+    with open(os.path.join(DATA_DIR, REPORT_JSON_FILE_NAME), "w") as f:
+            json.dump(report_dict, f, indent=4)
+
+    return report
+
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
+    
+
 def main() -> None:
     create_data_dir()
-    create_json_file()
-    karvands_info = read_json_file()
+    create_json_file(INITIAL_DATA, DATA_DIR, KARVANDS_JSON_FILE_NAME)
+    karvands_info = read_json_file(DATA_DIR, KARVANDS_JSON_FILE_NAME)
     get_max_id(karvands_info)
 
     while True:
@@ -264,11 +416,15 @@ def main() -> None:
             "Enter [a] to add new 'Karvand'\n"
             "Enter [se] to search a 'Karvand'\n"
             "Enter [d] to display all 'Karvands' info\n"
+            "Enter [e] to edit 'Karvand' info\n"
+            "Enter [re] to create report'\n"
+            "Enter [q] to  quit\n"
             "#: ")
         if command == "a":
             karvands_info_new = get_karvand_info()
-            karvands_info["karvands"].append(karvands_info_new)
-            update_json_file(karvands_info)
+            if len(karvands_info_new) > 0:
+                karvands_info["karvands"].append(karvands_info_new)
+            update_json_file(karvands_info, DATA_DIR, KARVANDS_JSON_FILE_NAME)
         elif command == "d":
             display_all_karvands(karvands_info['karvands'])
         elif command == "se":
@@ -290,8 +446,18 @@ def main() -> None:
                     print(f"No karvand found by skill={skill_name}")
                 else:
                     display_all_karvands(karvands_list)
+        elif command == "e":
+            karvand_id = get_valid_int_input("Enter id of 'Karvand'\n# ")
+            karvand = search_karvand_by_id(karvands_info["karvands"], karvand_id)
+            if len(karvand):
+                karvand = edit_karvand(karvand)
+        elif command == "re":
+            print(create_report(karvands_info["karvands"]))
         elif command == "q":
             break
+        
+        input("Enter any key to continue... ")
+        clear_screen()
         
 
     

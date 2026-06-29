@@ -1,0 +1,16 @@
+{
+    "total_karvands": 2,
+    "total_skills": 3,
+    "city": [
+        "khoy",
+        "jaj"
+    ],
+    "unqiue_skills": [
+        "c++",
+        "python",
+        "ai"
+    ],
+    "average_c++_score": 100.0,
+    "average_python_score": 70.0,
+    "average_ai_score": 45.0
+}

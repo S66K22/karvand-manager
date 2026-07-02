@@ -318,6 +318,7 @@ def edit_skill(skill: dict, key: str, value_type) -> dict:
 
 
 def edit_karvand_skills(karvand: dict) -> dict:
+    skills: list[dict]
     skills = karvand.get("skills")
     new_skills = []
     for skill in skills:
@@ -331,6 +332,7 @@ def edit_karvand_skills(karvand: dict) -> dict:
         skill = edit_skill(skill, "score", int)
         new_skills.append(skill)
     karvand["skills"] = new_skills
+    return karvand
 
 
 
@@ -348,6 +350,7 @@ def get_all_skills(karvands: list[dict]) -> dict:
     skill_dict = dict()
 
     for karvand in karvands:
+        karvand: dict[str, object]
         for skill in karvand.get("skills"):
             if skill["name"] in skill_dict:
                 skill_dict[skill["name"]]["count"] += 1
@@ -365,7 +368,7 @@ def get_city_names(karvands: list[dict]) -> set:
             cities.add(city)    
     return cities
 
-def create_report(karvands: list[dict]) -> None:
+def create_report(karvands: list[dict]) -> str:
     """
     Print a report of dataset
     """

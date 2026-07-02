@@ -51,7 +51,7 @@ def read_json_file(dir_name: str, file_name: str) -> dict:
     if check_json_file_exists(dir_name, file_name):
         with open(os.path.join(DATA_DIR, KARVANDS_JSON_FILE_NAME), "r") as f:
             return json.load(f)
-    return dict()
+    return INITIAL_DATA
 
 def get_max_id(json_data: dict):
     """
